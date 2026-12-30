@@ -14,11 +14,11 @@ async function carregarSemanais() {
         <td class="p-4 text-slate-500">${fmtData(item.data_entrada)}</td>
         <td class="p-4 font-semibold">${fmt(item.valor)}</td>
         <td class="p-4">
-          <button onclick="deletarItem('semanais', ${item.id}, carregarSemanais)" class="text-xs text-red-600 hover:underline">Excluir</button>
+          <button onclick="deletarItem('mercado', ${item.id}, carregarSemanais)" class="text-xs text-red-600 hover:underline">Excluir</button>
         </td>
       </tr>
     `).join('')
-    : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Nenhum gasto semanal registrado neste mês.</td></tr>`;
+    : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Nenhuma compra registrada no mercado neste mês.</td></tr>`;
 }
 
 iniciarMenu(carregarSemanais);

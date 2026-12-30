@@ -56,17 +56,7 @@ db.serialize(() => {
     status TEXT NOT NULL DEFAULT 'Pendente'
   )`);
 
-  // 3. Gastos Semanais (Cereais, Proteína Animal, Feira, Pão, Água)
-  db.run(`CREATE TABLE IF NOT EXISTS gastos_semanais (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    categoria TEXT NOT NULL,
-    descricao TEXT NOT NULL,
-    valor REAL NOT NULL,
-    data_entrada TEXT NOT NULL,
-    semana INTEGER NOT NULL
-  )`);
-
-  // 4. Gastos das Filhas
+  // 3. Gastos das Filhas
   db.run(`CREATE TABLE IF NOT EXISTS gastos_filhas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     filha TEXT NOT NULL,
@@ -76,12 +66,12 @@ db.serialize(() => {
     data_entrada TEXT NOT NULL
   )`);
 
-  // 5. Mercado (comparativo de preços)
+  // 4. Mercado (fonte única para comparação de preços E histórico semanal)
   db.run(`CREATE TABLE IF NOT EXISTS mercado (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
     categoria TEXT NOT NULL,
-    preco_anterior REAL NOT NULL,
+    preco_anterior REAL NOT NULL DEFAULT 0,
     preco_atual REAL NOT NULL,
     data_entrada TEXT NOT NULL,
     unidade TEXT NOT NULL DEFAULT 'un'
@@ -95,21 +85,6 @@ db.serialize(() => {
       stmt.run('Energia Elétrica', 'Utilidades', 245.50, `${mesAtualPadrao}-15`, `${mesAtualPadrao}-02`, 'Pendente');
       stmt.run('Água e Saneamento', 'Utilidades', 98.00, `${mesAtualPadrao}-20`, `${mesAtualPadrao}-03`, 'Pendente');
       stmt.run('Internet Fibra', 'Serviços', 119.90, `${mesAtualPadrao}-05`, `${mesAtualPadrao}-01`, 'Pago');
-      stmt.finalize();
-    }
-  });
-
-  db.get('SELECT COUNT(*) as total FROM gastos_semanais', (err, row) => {
-    if (row && row.total === 0) {
-      const stmt = db.prepare('INSERT INTO gastos_semanais (categoria, descricao, valor, data_entrada, semana) VALUES (?, ?, ?, ?, ?)');
-      stmt.run('Cereais', 'Arroz 5kg e Feijão', 48.50, `${mesAtualPadrao}-03`, 1);
-      stmt.run('Proteína Animal', 'Frango e Carne Moída', 89.90, `${mesAtualPadrao}-04`, 1);
-      stmt.run('Feira', 'Frutas e Verduras da semana', 54.00, `${mesAtualPadrao}-05`, 1);
-      stmt.run('Pão', 'Pão francês e de forma', 22.50, `${mesAtualPadrao}-06`, 1);
-      stmt.run('Água', 'Galão de água 20L', 18.00, `${mesAtualPadrao}-06`, 1);
-      stmt.run('Proteína Animal', 'Ovos e Peixe', 64.00, `${mesAtualPadrao}-12`, 2);
-      stmt.run('Feira', 'Tomate, banana e alface', 41.20, `${mesAtualPadrao}-13`, 2);
-      stmt.run('Pão', 'Pães da padaria', 19.80, `${mesAtualPadrao}-13`, 2);
       stmt.finalize();
     }
   });
@@ -129,10 +104,11 @@ db.serialize(() => {
   db.get('SELECT COUNT(*) as total FROM mercado', (err, row) => {
     if (row && row.total === 0) {
       const stmt = db.prepare('INSERT INTO mercado (nome, categoria, preco_anterior, preco_atual, data_entrada, unidade) VALUES (?, ?, ?, ?, ?, ?)');
-      stmt.run('Arroz 5kg', 'Cereais', 26.50, 31.90, dataHojePadrao, 'pct');
-      stmt.run('Feijão Carioca 1kg', 'Cereais', 7.20, 8.50, dataHojePadrao, 'pct');
-      stmt.run('Peito de Frango 1kg', 'Proteína Animal', 18.90, 22.50, dataHojePadrao, 'kg');
-      stmt.run('Pão de Forma', 'Pão', 7.50, 8.90, dataHojePadrao, 'pct');
+      stmt.run('Arroz 5kg', 'Cereais', 26.50, 31.90, `${mesAtualPadrao}-03`, 'pct');
+      stmt.run('Feijão Carioca 1kg', 'Cereais', 7.20, 8.50, `${mesAtualPadrao}-03`, 'pct');
+      stmt.run('Peito de Frango 1kg', 'Proteína Animal', 18.90, 22.50, `${mesAtualPadrao}-04`, 'kg');
+      stmt.run('Pão de Forma', 'Pão', 7.50, 8.90, `${mesAtualPadrao}-06`, 'pct');
+      stmt.run('Galão de água 20L', 'Água', 16.00, 18.00, `${mesAtualPadrao}-06`, 'un');
       stmt.finalize();
     }
   });
@@ -208,11 +184,77 @@ app.delete('/api/contas/:id', (req, res) => {
   });
 });
 
-// ==================== GASTOS SEMANAIS ====================
+// ==================== MERCADO (COMPARAÇÃO AUTOMÁTICA) ====================
+app.get('/api/mercado', (req, res) => {
+  const mes = req.query.mes;
+  const sql = mes
+    ? `SELECT * FROM mercado WHERE substr(data_entrada, 1, 7) = ? ORDER BY data_entrada DESC, id DESC`
+    : `SELECT * FROM mercado ORDER BY data_entrada DESC, id DESC`;
+  db.all(sql, mes ? [mes] : [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(calcularVariacao(rows));
+  });
+});
+
+app.post('/api/mercado', (req, res) => {
+  const { nome, categoria, preco_atual, data_entrada, unidade } = req.body;
+  const nomeLimpo = (nome || '').trim();
+  const data = data_entrada || dataHojePadrao;
+  const precoNovo = Number(preco_atual);
+
+  // Busca automaticamente o último preço registrado para esse mesmo produto
+  db.get(
+    `SELECT preco_atual FROM mercado WHERE lower(trim(nome)) = lower(trim(?)) ORDER BY data_entrada DESC, id DESC LIMIT 1`,
+    [nomeLimpo],
+    (err, ultimo) => {
+      if (err) return res.status(500).json({ error: err.message });
+
+      const precoAnterior = ultimo ? Number(ultimo.preco_atual) : precoNovo;
+
+      db.run(
+        'INSERT INTO mercado (nome, categoria, preco_anterior, preco_atual, data_entrada, unidade) VALUES (?, ?, ?, ?, ?, ?)',
+        [nomeLimpo, categoria || 'Cereais', precoAnterior, precoNovo, data, unidade || 'un'],
+        function (err) {
+          if (err) return res.status(500).json({ error: err.message });
+          res.status(201).json({
+            id: this.lastID,
+            preco_anterior: precoAnterior,
+            preco_atual: precoNovo,
+            comparado_automaticamente: Boolean(ultimo),
+          });
+        }
+      );
+    }
+  );
+});
+
+app.put('/api/mercado/:id/preco', (req, res) => {
+  const { novo_preco, data_entrada } = req.body;
+  db.get('SELECT preco_atual, data_entrada FROM mercado WHERE id = ?', [req.params.id], (err, row) => {
+    if (err || !row) return res.status(404).json({ error: 'Item não encontrado.' });
+    db.run(
+      'UPDATE mercado SET preco_anterior = ?, preco_atual = ?, data_entrada = ? WHERE id = ?',
+      [row.preco_atual, Number(novo_preco), data_entrada || row.data_entrada, req.params.id],
+      function (err) {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ updated: this.changes });
+      }
+    );
+  });
+});
+
+app.delete('/api/mercado/:id', (req, res) => {
+  db.run('DELETE FROM mercado WHERE id = ?', [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ deleted: this.changes });
+  });
+});
+
+// ==================== HISTÓRICO SEMANAL (AUTOMÁTICO DO MERCADO) ====================
 app.get('/api/semanais', (req, res) => {
   const mes = req.query.mes || mesAtualPadrao;
   db.all(
-    `SELECT * FROM gastos_semanais WHERE substr(data_entrada, 1, 7) = ? ORDER BY data_entrada DESC, id DESC`,
+    `SELECT * FROM mercado WHERE substr(data_entrada, 1, 7) = ? ORDER BY data_entrada DESC, id DESC`,
     [mes],
     (err, rows) => {
       if (err) return res.status(500).json({ error: err.message });
@@ -227,37 +269,26 @@ app.get('/api/semanais', (req, res) => {
       };
       let totalMes = 0;
 
-      rows.forEach((item) => {
-        const val = Number(item.valor);
+      const itens = rows.map((row) => {
+        const val = Number(row.preco_atual);
+        const semana = calcularSemanaDoMes(row.data_entrada);
         totalMes += val;
-        if (porSemana[item.semana] !== undefined) porSemana[item.semana] += val;
-        if (porCategoria[item.categoria] !== undefined) porCategoria[item.categoria] += val;
+        if (porSemana[semana] !== undefined) porSemana[semana] += val;
+        if (porCategoria[row.categoria] !== undefined) porCategoria[row.categoria] += val;
+
+        return {
+          id: row.id,
+          categoria: row.categoria,
+          descricao: row.nome,
+          valor: val,
+          data_entrada: row.data_entrada,
+          semana,
+        };
       });
 
-      res.json({ itens: rows, porSemana, porCategoria, totalMes });
+      res.json({ itens, porSemana, porCategoria, totalMes });
     }
   );
-});
-
-app.post('/api/semanais', (req, res) => {
-  const { categoria, descricao, valor, data_entrada } = req.body;
-  const data = data_entrada || dataHojePadrao;
-  const semana = calcularSemanaDoMes(data);
-  db.run(
-    'INSERT INTO gastos_semanais (categoria, descricao, valor, data_entrada, semana) VALUES (?, ?, ?, ?, ?)',
-    [categoria, descricao, Number(valor), data, semana],
-    function (err) {
-      if (err) return res.status(500).json({ error: err.message });
-      res.status(201).json({ id: this.lastID, semana });
-    }
-  );
-});
-
-app.delete('/api/semanais/:id', (req, res) => {
-  db.run('DELETE FROM gastos_semanais WHERE id = ?', [req.params.id], function (err) {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json({ deleted: this.changes });
-  });
 });
 
 // ==================== GASTOS DAS FILHAS ====================
@@ -308,66 +339,20 @@ app.delete('/api/filhas/:id', (req, res) => {
   });
 });
 
-// ==================== MERCADO ====================
-app.get('/api/mercado', (req, res) => {
-  const mes = req.query.mes;
-  const sql = mes
-    ? `SELECT * FROM mercado WHERE substr(data_entrada, 1, 7) = ? ORDER BY data_entrada DESC, nome ASC`
-    : `SELECT * FROM mercado ORDER BY data_entrada DESC, nome ASC`;
-  db.all(sql, mes ? [mes] : [], (err, rows) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(calcularVariacao(rows));
-  });
-});
-
-app.post('/api/mercado', (req, res) => {
-  const { nome, categoria, preco_anterior, preco_atual, data_entrada, unidade } = req.body;
-  db.run(
-    'INSERT INTO mercado (nome, categoria, preco_anterior, preco_atual, data_entrada, unidade) VALUES (?, ?, ?, ?, ?, ?)',
-    [nome, categoria || 'Cereais', Number(preco_anterior), Number(preco_atual), data_entrada || dataHojePadrao, unidade || 'un'],
-    function (err) {
-      if (err) return res.status(500).json({ error: err.message });
-      res.status(201).json({ id: this.lastID });
-    }
-  );
-});
-
-app.put('/api/mercado/:id/preco', (req, res) => {
-  const { novo_preco, data_entrada } = req.body;
-  db.get('SELECT preco_atual, data_entrada FROM mercado WHERE id = ?', [req.params.id], (err, row) => {
-    if (err || !row) return res.status(404).json({ error: 'Item não encontrado.' });
-    db.run(
-      'UPDATE mercado SET preco_anterior = ?, preco_atual = ?, data_entrada = ? WHERE id = ?',
-      [row.preco_atual, Number(novo_preco), data_entrada || row.data_entrada, req.params.id],
-      function (err) {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ updated: this.changes });
-      }
-    );
-  });
-});
-
-app.delete('/api/mercado/:id', (req, res) => {
-  db.run('DELETE FROM mercado WHERE id = ?', [req.params.id], function (err) {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json({ deleted: this.changes });
-  });
-});
-
 // ==================== BALANÇO ANUAL ====================
 app.get('/api/balanco-anual', (req, res) => {
   const ano = req.query.ano || new Date().toISOString().slice(0, 4);
 
   const sqlOrc = `SELECT mes, valor FROM orcamentos WHERE substr(mes, 1, 4) = ?`;
   const sqlContas = `SELECT substr(vencimento, 1, 7) as mes, SUM(valor) as total FROM contas WHERE substr(vencimento, 1, 4) = ? GROUP BY mes`;
-  const sqlSem = `SELECT substr(data_entrada, 1, 7) as mes, SUM(valor) as total FROM gastos_semanais WHERE substr(data_entrada, 1, 4) = ? GROUP BY mes`;
+  const sqlMercado = `SELECT substr(data_entrada, 1, 7) as mes, SUM(preco_atual) as total FROM mercado WHERE substr(data_entrada, 1, 4) = ? GROUP BY mes`;
   const sqlFilhas = `SELECT substr(data_entrada, 1, 7) as mes, SUM(valor) as total FROM gastos_filhas WHERE substr(data_entrada, 1, 4) = ? GROUP BY mes`;
 
   db.all(sqlOrc, [ano], (err, orcRows) => {
     if (err) return res.status(500).json({ error: err.message });
     db.all(sqlContas, [ano], (err, contaRows) => {
       if (err) return res.status(500).json({ error: err.message });
-      db.all(sqlSem, [ano], (err, semRows) => {
+      db.all(sqlMercado, [ano], (err, mercadoRows) => {
         if (err) return res.status(500).json({ error: err.message });
         db.all(sqlFilhas, [ano], (err, filhaRows) => {
           if (err) return res.status(500).json({ error: err.message });
@@ -375,7 +360,7 @@ app.get('/api/balanco-anual', (req, res) => {
           const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
           const mapaOrc = Object.fromEntries(orcRows.map((r) => [r.mes, Number(r.valor)]));
           const mapaContas = Object.fromEntries(contaRows.map((r) => [r.mes, Number(r.total)]));
-          const mapaSem = Object.fromEntries(semRows.map((r) => [r.mes, Number(r.total)]));
+          const mapaMercado = Object.fromEntries(mercadoRows.map((r) => [r.mes, Number(r.total)]));
           const mapaFilhas = Object.fromEntries(filhaRows.map((r) => [r.mes, Number(r.total)]));
 
           let totalOrcamentoAno = 0;
@@ -387,7 +372,7 @@ app.get('/api/balanco-anual', (req, res) => {
             const chave = `${ano}-${String(index + 1).padStart(2, '0')}`;
             const orcamento = mapaOrc[chave] || 0;
             const contas = mapaContas[chave] || 0;
-            const alimentacao = mapaSem[chave] || 0;
+            const alimentacao = mapaMercado[chave] || 0;
             const filhas = mapaFilhas[chave] || 0;
             const totalGasto = contas + alimentacao + filhas;
             const saldo = orcamento - totalGasto;

@@ -26,31 +26,38 @@
   </aside>
 
   <main class="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 space-y-6">
-    <h2 class="text-2xl font-bold text-teal-900">Adicionar Novos Itens</h2>
-    <div class="grid md:grid-cols-2 gap-6">
+    <div>
+      <h2 class="text-2xl font-bold text-teal-900">Adicionar Novos Itens</h2>
+      <p class="text-sm text-slate-500 mt-1">O histórico da semana e a comparação de preços do mercado são atualizados automaticamente.</p>
+    </div>
 
-      <form id="form-semanal" class="bg-white p-6 rounded-xl shadow-sm border border-emerald-200 space-y-3">
-        <h3 class="font-semibold text-lg text-emerald-800">Novo Gasto da Semana</h3>
-        <select id="sem-categoria" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+    <div class="grid lg:grid-cols-3 gap-6">
+
+      <!-- 1. MERCADO (alimenta também os Gastos da Semana e compara preços sozinho) -->
+      <form id="form-mercado" class="bg-white p-6 rounded-xl shadow-sm border border-emerald-200 space-y-3">
+        <h3 class="font-semibold text-lg text-emerald-800">Nova Compra de Mercado</h3>
+        <input id="mercado-nome" type="text" placeholder="Ex: Arroz 5kg" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <select id="mercado-categoria" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
           <option value="Cereais">Cereais</option>
           <option value="Proteína Animal">Proteína Animal</option>
           <option value="Feira">Feira</option>
           <option value="Pão">Pão</option>
           <option value="Água">Água</option>
         </select>
-        <input id="sem-descricao" type="text" placeholder="Ex: Arroz 5kg / Carne / Galão de água" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <input id="sem-valor" type="number" step="0.01" placeholder="Valor (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="mercado-atual" type="number" step="0.01" placeholder="Preço pago (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
         <div>
-          <label class="block text-xs text-slate-500 mb-1">Data de Entrada (define a semana)</label>
-          <input id="sem-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-xs text-slate-500 mb-1">Data da Compra</label>
+          <input id="mercado-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">Salvar Gasto Semanal</button>
+        <p class="text-xs text-slate-500">Se você já comprou este item antes, o preço anterior será puxado automaticamente para calcular a variação.</p>
+        <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">Salvar Compra</button>
       </form>
 
+      <!-- 2. CONTAS DA CASA -->
       <form id="form-conta" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3">
         <h3 class="font-semibold text-lg text-teal-800">Nova Conta da Casa</h3>
-        <input id="conta-nome" type="text" placeholder="Ex: Tipo" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <input id="conta-categoria" type="text" placeholder="Ex: Empresa" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="conta-nome" type="text" placeholder="Ex: Condomínio" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="conta-categoria" type="text" placeholder="Ex: Moradia" required class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="conta-valor" type="number" step="0.01" placeholder="Valor (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -65,6 +72,7 @@
         <button type="submit" class="w-full bg-teal-700 text-white py-2 rounded-lg hover:bg-teal-800 text-sm font-medium">Salvar Conta</button>
       </form>
 
+      <!-- 3. GASTOS DAS FILHAS -->
       <form id="form-filhas" class="bg-white p-6 rounded-xl shadow-sm border border-pink-200 space-y-3">
         <h3 class="font-semibold text-lg text-pink-800">Novo Gasto das Filhas</h3>
         <input id="filha-nome" type="text" placeholder="Nome da filha (Ex: Maria)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -82,27 +90,6 @@
           <input id="filha-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <button type="submit" class="w-full bg-pink-600 text-white py-2 rounded-lg hover:bg-pink-700 text-sm font-medium">Salvar Gasto das Filhas</button>
-      </form>
-
-      <form id="form-mercado" class="bg-white p-6 rounded-xl shadow-sm border border-lime-200 space-y-3">
-        <h3 class="font-semibold text-lg text-lime-800">Comparar Preço no Mercado</h3>
-        <input id="mercado-nome" type="text" placeholder="Ex: Arroz 5kg" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <select id="mercado-categoria" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="Cereais">Cereais</option>
-          <option value="Proteína Animal">Proteína Animal</option>
-          <option value="Feira">Feira</option>
-          <option value="Pão">Pão</option>
-          <option value="Água">Água</option>
-        </select>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="mercado-anterior" type="number" step="0.01" placeholder="Preço ant." required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          <input id="mercado-atual" type="number" step="0.01" placeholder="Preço atual" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
-          <input id="mercado-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="w-full bg-lime-600 text-white py-2 rounded-lg hover:bg-lime-700 text-sm font-medium">Salvar Produto</button>
       </form>
 
     </div>
