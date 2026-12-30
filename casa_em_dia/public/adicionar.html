@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa em Dia - Adicionar Itens</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+  <aside class="bg-teal-900 text-white w-full md:w-64 p-6 flex flex-col gap-6 shrink-0">
+    <div>
+      <h1 class="text-2xl font-bold text-emerald-300">Casa em Dia</h1>
+      <p class="text-xs text-teal-200 mt-1">Controle Semanal e Mensal</p>
+    </div>
+    <nav class="flex md:flex-col gap-2 overflow-x-auto">
+      <a href="index.html" class="nav-link">Dashboard (Resumo)</a>
+      <a href="semanais.html" class="nav-link">Gastos da Semana</a>
+      <a href="contas.html" class="nav-link">Contas da Casa</a>
+      <a href="filhas.html" class="nav-link">Gastos das Filhas</a>
+      <a href="mercado.html" class="nav-link">Mercado (Preços)</a>
+      <a href="anual.html" class="nav-link">Balanço Anual</a>
+      <a href="adicionar.html" class="nav-link">Adicionar Itens</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-6 md:p-10 max-w-6xl mx-auto w-full space-y-6">
+    <h2 class="text-2xl font-bold text-teal-900">Adicionar Novos Itens</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <form id="form-semanal" class="bg-white p-6 rounded-xl shadow-sm border border-emerald-200 space-y-3">
+        <h3 class="font-semibold text-lg text-emerald-800">Novo Gasto da Semana</h3>
+        <select id="sem-categoria" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Cereais">Cereais</option>
+          <option value="Proteína Animal">Proteína Animal</option>
+          <option value="Feira">Feira</option>
+          <option value="Pão">Pão</option>
+        </select>
+        <input id="sem-descricao" type="text" placeholder="Ex: Arroz 5kg / Carne / Tomate" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="sem-valor" type="number" step="0.01" placeholder="Valor (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Data de Entrada (define a semana)</label>
+          <input id="sem-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">Salvar Gasto Semanal</button>
+      </form>
+
+      <form id="form-conta" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3">
+        <h3 class="font-semibold text-lg text-teal-800">Nova Conta da Casa</h3>
+        <input id="conta-nome" type="text" placeholder="Ex: Condomínio" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="conta-categoria" type="text" placeholder="Ex: Moradia" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="conta-valor" type="number" step="0.01" placeholder="Valor (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
+            <input id="conta-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">Vencimento</label>
+            <input id="conta-vencimento" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-teal-700 text-white py-2 rounded-lg hover:bg-teal-800 text-sm font-medium">Salvar Conta</button>
+      </form>
+
+      <form id="form-filhas" class="bg-white p-6 rounded-xl shadow-sm border border-pink-200 space-y-3">
+        <h3 class="font-semibold text-lg text-pink-800">Novo Gasto das Filhas</h3>
+        <input id="filha-nome" type="text" placeholder="Nome da filha (Ex: Maria)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <select id="filha-categoria" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Shampoo">Shampoo</option>
+          <option value="Creme de pentear">Creme de pentear</option>
+          <option value="Absorvente">Absorvente</option>
+          <option value="Faculdade">Faculdade</option>
+          <option value="Escola">Escola</option>
+        </select>
+        <input id="filha-descricao" type="text" placeholder="Descrição (Ex: Mensalidade / Marca)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="filha-valor" type="number" step="0.01" placeholder="Valor (R$)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
+          <input id="filha-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-pink-600 text-white py-2 rounded-lg hover:bg-pink-700 text-sm font-medium">Salvar Gasto das Filhas</button>
+      </form>
+
+      <form id="form-mercado" class="bg-white p-6 rounded-xl shadow-sm border border-lime-200 space-y-3">
+        <h3 class="font-semibold text-lg text-lime-800">Comparar Preço no Mercado</h3>
+        <input id="mercado-nome" type="text" placeholder="Ex: Arroz 5kg" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <select id="mercado-categoria" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Cereais">Cereais</option>
+          <option value="Proteína Animal">Proteína Animal</option>
+          <option value="Feira">Feira</option>
+          <option value="Pão">Pão</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mercado-anterior" type="number" step="0.01" placeholder="Preço ant." required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="mercado-atual" type="number" step="0.01" placeholder="Preço atual" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
+          <input id="mercado-data-entrada" type="date" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-lime-600 text-white py-2 rounded-lg hover:bg-lime-700 text-sm font-medium">Salvar Produto</button>
+      </form>
+
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/adicionar.js"></script>
+</body>
+</html>

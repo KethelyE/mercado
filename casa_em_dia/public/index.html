@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa em Dia - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+  <aside class="bg-teal-900 text-white w-full md:w-64 p-6 flex flex-col gap-6 shrink-0">
+    <div>
+      <h1 class="text-2xl font-bold text-emerald-300">Casa em Dia</h1>
+      <p class="text-xs text-teal-200 mt-1">Controle Semanal e Mensal</p>
+    </div>
+    <div class="bg-teal-800/70 p-3 rounded-lg">
+      <label class="block text-xs text-teal-200 mb-1">Mês de Referência</label>
+      <input id="filtro-mes" type="month" class="w-full bg-teal-950 text-white text-sm rounded px-2 py-1.5 border border-teal-700" />
+    </div>
+    <nav class="flex md:flex-col gap-2 overflow-x-auto">
+      <a href="index.html" class="nav-link">Dashboard (Resumo)</a>
+      <a href="semanais.html" class="nav-link">Gastos da Semana</a>
+      <a href="contas.html" class="nav-link">Contas da Casa</a>
+      <a href="filhas.html" class="nav-link">Gastos das Filhas</a>
+      <a href="mercado.html" class="nav-link">Mercado (Preços)</a>
+      <a href="anual.html" class="nav-link">Balanço Anual</a>
+      <a href="adicionar.html" class="nav-link">Adicionar Itens</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-6 md:p-10 max-w-6xl mx-auto w-full space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <h2 class="text-2xl font-bold text-teal-900">Resumo Geral do Mês</h2>
+      <span id="label-entrada-dash" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-full border">Entrada: -</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs text-slate-500">Orçamento do Mês</p>
+        <p id="card-orcamento" class="text-2xl font-bold text-teal-900 mt-1">R$ 0,00</p>
+        <p id="card-saldo" class="text-xs text-emerald-600 font-medium mt-1">Saldo livre: R$ 0,00</p>
+      </div>
+      <a href="semanais.html" class="block bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-emerald-500 transition">
+        <p class="text-xs text-slate-500">Alimentação (Mês) →</p>
+        <p id="card-semanais-mes" class="text-2xl font-bold text-emerald-600 mt-1">R$ 0,00</p>
+        <p id="card-media-semana" class="text-xs text-slate-500 mt-1">Média/semana: R$ 0,00</p>
+      </a>
+      <a href="contas.html" class="block bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-teal-500 transition">
+        <p class="text-xs text-slate-500">Contas da Casa →</p>
+        <p id="card-contas" class="text-2xl font-bold text-teal-700 mt-1">R$ 0,00</p>
+        <p id="card-contas-status" class="text-xs text-amber-600 mt-1">0 pendentes</p>
+      </a>
+      <a href="filhas.html" class="block bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-pink-500 transition">
+        <p class="text-xs text-slate-500">Gastos das Filhas →</p>
+        <p id="card-filhas" class="text-2xl font-bold text-pink-600 mt-1">R$ 0,00</p>
+        <p id="card-filhas-qtd" class="text-xs text-slate-500 mt-1">0 registros</p>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+        <p class="text-xs font-medium text-amber-700">Cereais (Mês)</p>
+        <p id="dash-cat-cereais" class="text-xl font-bold text-amber-900 mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
+        <p class="text-xs font-medium text-rose-700">Proteína Animal (Mês)</p>
+        <p id="dash-cat-proteina" class="text-xl font-bold text-rose-900 mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-lime-50 border border-lime-200 p-4 rounded-xl">
+        <p class="text-xs font-medium text-lime-700">Feira (Mês)</p>
+        <p id="dash-cat-feira" class="text-xl font-bold text-lime-900 mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-orange-50 border border-orange-200 p-4 rounded-xl">
+        <p class="text-xs font-medium text-orange-700">Pão (Mês)</p>
+        <p id="dash-cat-pao" class="text-xl font-bold text-orange-900 mt-1">R$ 0,00</p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+        <h3 class="font-semibold text-lg text-teal-900">Orçamento e Data de Entrada</h3>
+        <div class="flex flex-wrap gap-3 items-end">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">Valor Mensal (R$)</label>
+            <input id="input-orcamento" type="number" step="0.01" class="border rounded-lg px-3 py-2 w-36" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
+            <input id="input-orcamento-data" type="date" class="border rounded-lg px-3 py-2" />
+          </div>
+          <button onclick="salvarOrcamento()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">Salvar</button>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center pt-2">
+          <div class="bg-emerald-50 p-3 rounded-lg">
+            <p class="text-xs text-slate-500">50% Essenciais</p>
+            <p id="regra-50" class="font-bold text-emerald-700 text-sm">R$ 0,00</p>
+          </div>
+          <div class="bg-teal-50 p-3 rounded-lg">
+            <p class="text-xs text-slate-500">30% Lazer</p>
+            <p id="regra-30" class="font-bold text-teal-700 text-sm">R$ 0,00</p>
+          </div>
+          <div class="bg-slate-100 p-3 rounded-lg">
+            <p class="text-xs text-slate-500">20% Reserva</p>
+            <p id="regra-20" class="font-bold text-slate-700 text-sm">R$ 0,00</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center">
+        <h3 class="font-semibold text-sm text-slate-600 mb-3">Distribuição dos Gastos do Mês</h3>
+        <div class="w-60 h-60"><canvas id="graficoOrcamento"></canvas></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

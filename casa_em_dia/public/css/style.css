@@ -1,0 +1,17 @@
+.nav-link {
+  display: block;
+  text-align: left;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background-color: #059669;
+}
+
+.nav-link.active {
+  background-color: #115e59;
+  font-weight: 600;
+}
