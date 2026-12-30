@@ -56,7 +56,7 @@ db.serialize(() => {
     status TEXT NOT NULL DEFAULT 'Pendente'
   )`);
 
-  // 3. Gastos Semanais (Cereais, Proteína Animal, Feira, Pão)
+  // 3. Gastos Semanais (Cereais, Proteína Animal, Feira, Pão, Água)
   db.run(`CREATE TABLE IF NOT EXISTS gastos_semanais (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     categoria TEXT NOT NULL,
@@ -106,6 +106,7 @@ db.serialize(() => {
       stmt.run('Proteína Animal', 'Frango e Carne Moída', 89.90, `${mesAtualPadrao}-04`, 1);
       stmt.run('Feira', 'Frutas e Verduras da semana', 54.00, `${mesAtualPadrao}-05`, 1);
       stmt.run('Pão', 'Pão francês e de forma', 22.50, `${mesAtualPadrao}-06`, 1);
+      stmt.run('Água', 'Galão de água 20L', 18.00, `${mesAtualPadrao}-06`, 1);
       stmt.run('Proteína Animal', 'Ovos e Peixe', 64.00, `${mesAtualPadrao}-12`, 2);
       stmt.run('Feira', 'Tomate, banana e alface', 41.20, `${mesAtualPadrao}-13`, 2);
       stmt.run('Pão', 'Pães da padaria', 19.80, `${mesAtualPadrao}-13`, 2);
@@ -138,7 +139,6 @@ db.serialize(() => {
 });
 
 // ==================== ORÇAMENTO ====================
-
 app.get('/api/orcamento', (req, res) => {
   const mes = req.query.mes || mesAtualPadrao;
   db.get('SELECT * FROM orcamentos WHERE mes = ?', [mes], (err, row) => {
@@ -218,7 +218,13 @@ app.get('/api/semanais', (req, res) => {
       if (err) return res.status(500).json({ error: err.message });
 
       const porSemana = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-      const porCategoria = { 'Cereais': 0, 'Proteína Animal': 0, 'Feira': 0, 'Pão': 0 };
+      const porCategoria = {
+        'Cereais': 0,
+        'Proteína Animal': 0,
+        'Feira': 0,
+        'Pão': 0,
+        'Água': 0,
+      };
       let totalMes = 0;
 
       rows.forEach((item) => {
