@@ -138,6 +138,7 @@ db.serialize(() => {
 });
 
 // ==================== ORÇAMENTO ====================
+
 app.get('/api/orcamento', (req, res) => {
   const mes = req.query.mes || mesAtualPadrao;
   db.get('SELECT * FROM orcamentos WHERE mes = ?', [mes], (err, row) => {
@@ -159,6 +160,14 @@ app.put('/api/orcamento', (req, res) => {
       res.json({ mes: mesAlvo, valor: Number(valor), data_entrada: dataEnt });
     }
   );
+});
+
+app.delete('/api/orcamento', (req, res) => {
+  const mes = req.query.mes || mesAtualPadrao;
+  db.run('DELETE FROM orcamentos WHERE mes = ?', [mes], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ deleted: this.changes });
+  });
 });
 
 // ==================== CONTAS ====================

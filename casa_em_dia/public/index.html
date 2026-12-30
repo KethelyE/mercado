@@ -30,7 +30,7 @@
     </nav>
   </aside>
 
-  <main class="flex-1 p-6 md:p-10 max-w-6xl mx-auto w-full space-y-6">
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <h2 class="text-2xl font-bold text-teal-900">Resumo Geral do Mês</h2>
       <span id="label-entrada-dash" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-full border">Entrada: -</span>
@@ -84,14 +84,17 @@
         <div class="flex flex-wrap gap-3 items-end">
           <div>
             <label class="block text-xs text-slate-500 mb-1">Valor Mensal (R$)</label>
-            <input id="input-orcamento" type="number" step="0.01" class="border rounded-lg px-3 py-2 w-36" />
+            <input id="input-orcamento" type="number" step="0.01" min="0" class="border rounded-lg px-3 py-2 w-36" />
           </div>
           <div>
             <label class="block text-xs text-slate-500 mb-1">Data de Entrada</label>
             <input id="input-orcamento-data" type="date" class="border rounded-lg px-3 py-2" />
           </div>
-          <button onclick="salvarOrcamento()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">Salvar</button>
+          <button onclick="salvarOrcamento()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 text-sm">Salvar / Corrigir</button>
+          <button onclick="restaurarOrcamento()" class="bg-slate-200 text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-300 text-sm">Restaurar</button>
+          <button onclick="zerarOrcamento()" class="bg-red-50 text-red-600 border border-red-200 px-3 py-2 rounded-lg hover:bg-red-100 text-sm">Zerar Mês</button>
         </div>
+        <p id="status-orcamento" class="text-xs font-medium hidden"></p>
         <div class="grid grid-cols-3 gap-3 text-center pt-2">
           <div class="bg-emerald-50 p-3 rounded-lg">
             <p class="text-xs text-slate-500">50% Essenciais</p>

@@ -1,4 +1,13 @@
 let grafico = null;
+let orcamentoSalvo = { valor: 0, data_entrada: '' };
+
+function mostrarStatusOrcamento(texto, erro = false) {
+  const el = document.getElementById('status-orcamento');
+  el.textContent = texto;
+  el.className = `text-xs font-medium ${erro ? 'text-red-600' : 'text-emerald-600'}`;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
 
 async function carregarDashboard() {
   const mes = getMesAtual();
@@ -10,6 +19,11 @@ async function carregarDashboard() {
   ]);
 
   const orc = orcRes.valor || 0;
+  orcamentoSalvo = {
+    valor: orc,
+    data_entrada: orcRes.data_entrada || `${mes}-01`,
+  };
+
   const totalContas = contasRes.reduce((s, c) => s + Number(c.valor), 0);
   const pendentes = contasRes.filter((c) => c.status !== 'Pago').length;
   const totalAlimentacao = semRes.totalMes || 0;
@@ -33,7 +47,7 @@ async function carregarDashboard() {
   document.getElementById('dash-cat-pao').textContent = fmt(semRes.porCategoria['Pão']);
 
   document.getElementById('input-orcamento').value = orc;
-  document.getElementById('input-orcamento-data').value = orcRes.data_entrada || `${mes}-01`;
+  document.getElementById('input-orcamento-data').value = orcamentoSalvo.data_entrada;
   document.getElementById('regra-50').textContent = fmt(orc * 0.5);
   document.getElementById('regra-30').textContent = fmt(orc * 0.3);
   document.getElementById('regra-20').textContent = fmt(orc * 0.2);
@@ -54,15 +68,40 @@ async function carregarDashboard() {
 }
 
 async function salvarOrcamento() {
-  await fetch('/api/orcamento', {
+  const valor = Number(document.getElementById('input-orcamento').value);
+  const data_entrada = document.getElementById('input-orcamento-data').value;
+
+  if (isNaN(valor) || valor < 0) {
+    mostrarStatusOrcamento('Informe um valor válido (maior ou igual a zero).', true);
+    return;
+  }
+
+  const res = await fetch('/api/orcamento', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      mes: getMesAtual(),
-      valor: Number(document.getElementById('input-orcamento').value),
-      data_entrada: document.getElementById('input-orcamento-data').value,
-    }),
+    body: JSON.stringify({ mes: getMesAtual(), valor, data_entrada }),
   });
+
+  if (!res.ok) {
+    mostrarStatusOrcamento('Erro ao atualizar o orçamento.', true);
+    return;
+  }
+
+  mostrarStatusOrcamento('Orçamento atualizado com sucesso!');
+  carregarDashboard();
+}
+
+function restaurarOrcamento() {
+  document.getElementById('input-orcamento').value = orcamentoSalvo.valor;
+  document.getElementById('input-orcamento-data').value = orcamentoSalvo.data_entrada;
+  mostrarStatusOrcamento('Valores restaurados para o último salvo.');
+}
+
+async function zerarOrcamento() {
+  if (!confirm(`Tem certeza que deseja zerar o orçamento de ${getMesAtual()}?`)) return;
+
+  await fetch(`/api/orcamento?mes=${getMesAtual()}`, { method: 'DELETE' });
+  mostrarStatusOrcamento('Orçamento do mês zerado.');
   carregarDashboard();
 }
 
