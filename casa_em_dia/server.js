@@ -76,42 +76,6 @@ db.serialize(() => {
     data_entrada TEXT NOT NULL,
     unidade TEXT NOT NULL DEFAULT 'un'
   )`);
-
-  // Dados iniciais (apenas se as tabelas estiverem vazias)
-  db.get('SELECT COUNT(*) as total FROM contas', (err, row) => {
-    if (row && row.total === 0) {
-      const stmt = db.prepare('INSERT INTO contas (nome, categoria, valor, vencimento, data_entrada, status) VALUES (?, ?, ?, ?, ?, ?)');
-      stmt.run('Aluguel', 'Moradia', 1800.00, `${mesAtualPadrao}-10`, `${mesAtualPadrao}-01`, 'Pago');
-      stmt.run('Energia Elétrica', 'Utilidades', 245.50, `${mesAtualPadrao}-15`, `${mesAtualPadrao}-02`, 'Pendente');
-      stmt.run('Água e Saneamento', 'Utilidades', 98.00, `${mesAtualPadrao}-20`, `${mesAtualPadrao}-03`, 'Pendente');
-      stmt.run('Internet Fibra', 'Serviços', 119.90, `${mesAtualPadrao}-05`, `${mesAtualPadrao}-01`, 'Pago');
-      stmt.finalize();
-    }
-  });
-
-  db.get('SELECT COUNT(*) as total FROM gastos_filhas', (err, row) => {
-    if (row && row.total === 0) {
-      const stmt = db.prepare('INSERT INTO gastos_filhas (filha, categoria, descricao, valor, data_entrada) VALUES (?, ?, ?, ?, ?)');
-      stmt.run('Filha 1', 'Faculdade', 'Mensalidade', 650.00, `${mesAtualPadrao}-05`);
-      stmt.run('Filha 1', 'Shampoo', 'Shampoo e condicionador', 38.90, `${mesAtualPadrao}-08`);
-      stmt.run('Filha 1', 'Absorvente', 'Pacote econômico', 24.50, `${mesAtualPadrao}-10`);
-      stmt.run('Filha 2', 'Escola', 'Mensalidade escolar', 480.00, `${mesAtualPadrao}-05`);
-      stmt.run('Filha 2', 'Creme de pentear', 'Creme para cachos 1kg', 32.00, `${mesAtualPadrao}-12`);
-      stmt.finalize();
-    }
-  });
-
-  db.get('SELECT COUNT(*) as total FROM mercado', (err, row) => {
-    if (row && row.total === 0) {
-      const stmt = db.prepare('INSERT INTO mercado (nome, categoria, preco_anterior, preco_atual, data_entrada, unidade) VALUES (?, ?, ?, ?, ?, ?)');
-      stmt.run('Arroz 5kg', 'Cereais', 26.50, 31.90, `${mesAtualPadrao}-03`, 'pct');
-      stmt.run('Feijão Carioca 1kg', 'Cereais', 7.20, 8.50, `${mesAtualPadrao}-03`, 'pct');
-      stmt.run('Peito de Frango 1kg', 'Proteína Animal', 18.90, 22.50, `${mesAtualPadrao}-04`, 'kg');
-      stmt.run('Pão de Forma', 'Pão', 7.50, 8.90, `${mesAtualPadrao}-06`, 'pct');
-      stmt.run('Galão de água 20L', 'Água', 16.00, 18.00, `${mesAtualPadrao}-06`, 'un');
-      stmt.finalize();
-    }
-  });
 });
 
 // ==================== ORÇAMENTO ====================
@@ -266,6 +230,7 @@ app.get('/api/semanais', (req, res) => {
         'Feira': 0,
         'Pão': 0,
         'Água': 0,
+        'Industrializados': 0,
       };
       let totalMes = 0;
 
@@ -334,6 +299,13 @@ app.post('/api/filhas', (req, res) => {
 
 app.delete('/api/filhas/:id', (req, res) => {
   db.run('DELETE FROM gastos_filhas WHERE id = ?', [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ deleted: this.changes });
+  });
+});
+
+app.delete('/api/filhas', (req, res) => {
+  db.run('DELETE FROM gastos_filhas', function (err) {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ deleted: this.changes });
   });

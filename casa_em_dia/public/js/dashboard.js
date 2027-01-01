@@ -46,6 +46,7 @@ async function carregarDashboard() {
   document.getElementById('dash-cat-feira').textContent = fmt(semRes.porCategoria['Feira']);
   document.getElementById('dash-cat-pao').textContent = fmt(semRes.porCategoria['Pão']);
   document.getElementById('dash-cat-agua').textContent = fmt(semRes.porCategoria['Água']);
+  document.getElementById('dash-cat-industrializados').textContent = fmt(semRes.porCategoria['Industrializados']);
 
   document.getElementById('input-orcamento').value = orc;
   document.getElementById('input-orcamento-data').value = orcamentoSalvo.data_entrada;
