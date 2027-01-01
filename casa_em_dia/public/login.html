@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa em Dia - Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-teal-900 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-8 space-y-6">
+    <div class="text-center">
+      <h1 class="text-3xl font-bold text-teal-900">Casa em Dia</h1>
+      <p class="text-sm text-slate-500 mt-1">Faça login para acessar o controle</p>
+    </div>
+
+    <form id="form-login" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Usuário</label>
+        <input id="login-usuario" type="text" placeholder="Digite seu usuário" required autocomplete="username"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Senha</label>
+        <input id="login-senha" type="password" placeholder="Digite sua senha" required autocomplete="current-password"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+
+      <p id="login-erro" class="text-xs text-red-600 font-medium hidden">Usuário ou senha incorretos.</p>
+
+      <button type="submit"
+        class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-semibold text-sm hover:bg-emerald-700 transition">
+        Entrar
+      </button>
+    </form>
+  </div>
+
+  <script>
+    if (localStorage.getItem('casa_em_dia_logado') === 'true') {
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const erroEl = document.getElementById('login-erro');
+      erroEl.classList.add('hidden');
+
+      const usuario = document.getElementById('login-usuario').value.trim();
+      const senha = document.getElementById('login-senha').value;
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario, senha }),
+      });
+
+      if (res.ok) {
+        localStorage.setItem('casa_em_dia_logado', 'true');
+        window.location.href = 'index.html';
+      } else {
+        erroEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

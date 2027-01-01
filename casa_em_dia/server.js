@@ -376,6 +376,20 @@ app.get('/api/balanco-anual', (req, res) => {
   });
 });
 
+
+// ==================== LOGIN ====================
+const USUARIO_LOGIN = process.env.APP_USER || 'kethely';
+const SENHA_LOGIN = process.env.APP_PASS || '123456';
+
+app.post('/api/login', (req, res) => {
+  const { usuario, senha } = req.body;
+  if (usuario === USUARIO_LOGIN && senha === SENHA_LOGIN) {
+    return res.json({ ok: true });
+  }
+  return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
+});
+
+
 app.listen(PORT, () => {
   console.log(`Servidor Casa em Dia rodando em http://localhost:${PORT}`);
 });
