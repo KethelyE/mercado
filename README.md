@@ -1,15 +1,19 @@
 # Casa em Dia
 
-Aplicação web completa para controle financeiro doméstico mensal e semanal, com histórico automático de compras de mercado, comparação automática de preços, gestão de contas da casa, gastos das filhas e balanço anual.
+Aplicação web completa para controle financeiro doméstico mensal e semanal, com tela de login, histórico automático de compras de mercado, comparação automática de preços, gestão de contas da casa, gastos das filhas e balanço anual.
 
 ---
 
 ## Funcionalidades
 
+- **Tela de Login e Proteção de Rotas:**
+  - Acesso protegido por usuário e senha (`login.html` + `POST /api/login`).
+  - Redirecionamento automático para o login ao tentar abrir qualquer página sem estar autenticado.
+  - Botão **Sair** adicionado automaticamente no menu lateral de todas as páginas.
 - **Dashboard (Resumo Geral):**
   - Orçamento mensal com regra 50 / 30 / 20 (Essenciais, Lazer e Reserva).
   - Controles para **Salvar / Corrigir**, **Restaurar** (desfaz alterações não salvas) e **Zerar Mês**.
-  - Resumo por categoria de alimentação (Cereais, Proteína Animal, Feira, Pão e Água) e gráfico de distribuição dos gastos.
+  - Resumo por categoria de alimentação (**Cereais**, **Proteína Animal**, **Feira**, **Pão**, **Água** e **Industrializados**) e gráfico de distribuição dos gastos.
 - **Mercado (Comparação Automática de Preços):**
   - Ao cadastrar uma compra, basta informar o nome do produto e o preço pago.
   - O sistema busca automaticamente o último valor registrado para o mesmo produto e calcula o preço anterior e a variação percentual (%).
@@ -42,6 +46,7 @@ casa_em_dia/
 ├── package.json
 ├── server.js
 └── public/
+    ├── login.html          # Tela de login
     ├── index.html          # Dashboard (Resumo)
     ├── semanais.html       # Histórico automático da semana
     ├── contas.html         # Contas da casa
@@ -52,7 +57,7 @@ casa_em_dia/
     ├── css/
     │   └── style.css       # Estilos globais
     └── js/
-        ├── app.js          # Funções compartilhadas (mês, moeda, menu)
+        ├── app.js          # Funções compartilhadas (login, mês, moeda, menu)
         ├── dashboard.js    # Lógica do index.html
         ├── semanais.js     # Lógica do semanais.html
         ├── contas.js       # Lógica do contas.html
@@ -100,17 +105,26 @@ casa_em_dia/
 
 ---
 
+## Configuração de Login
+
+As credenciais de acesso são lidas das variáveis de ambiente `APP_USER` e `APP_PASS` (ou dos valores padrão definidos no final do arquivo `server.js`).
+
+Para hospedagem (Render, Railway, etc.), recomenda-se definir `APP_USER` e `APP_PASS` diretamente nas variáveis de ambiente da plataforma.
+
+---
+
 ## Rotas da API
 
 | Recurso | Método | Rota | Descrição |
 | :--- | :--- | :--- | :--- |
+| Login | `POST` | `/api/login` | Valida usuário e senha |
 | Orçamento | `GET` / `PUT` / `DELETE` | `/api/orcamento` | Consulta, salva/corrige ou zera o orçamento do mês |
 | Contas | `GET` / `POST` / `DELETE` | `/api/contas` | Lista, cria ou remove contas da casa |
 | Status da Conta | `PATCH` | `/api/contas/:id/status` | Alterna entre `Pago` e `Pendente` |
 | Mercado | `GET` / `POST` / `DELETE` | `/api/mercado` | Lista, registra (com comparação automática) ou exclui itens |
 | Atualizar Preço | `PUT` | `/api/mercado/:id/preco` | Atualiza o preço de um produto existente |
 | Semanais | `GET` | `/api/semanais` | Retorna o histórico semanal automático do mercado |
-| Filhas | `GET` / `POST` / `DELETE` | `/api/filhas` | Lista, adiciona ou exclui gastos das filhas |
+| Filhas | `GET` / `POST` / `DELETE` | `/api/filhas` | Lista, adiciona ou exclui gastos das filhas (ou limpa todos) |
 | Balanço Anual | `GET` | `/api/balanco-anual` | Retorna totais e resumo mensal do ano |
 
 ---
